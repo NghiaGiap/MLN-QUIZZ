@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createStudySession, restoreStudySession } from "../src/lib/study.js";
 
 const bank = JSON.parse(
-  readFileSync(new URL("../src/data/questions.json", import.meta.url)),
+  readFileSync(new URL("../src/data/mln122-questions.json", import.meta.url)),
 );
 
 test("starting over clears all study progress and reshuffles every question from its previous order", () => {

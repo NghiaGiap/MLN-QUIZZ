@@ -48,6 +48,14 @@ export default function QuestionCard({
             ? "Chọn tất cả phương án bạn cho là đúng."
             : "Chọn một phương án bạn cho là đúng."}
         </p>
+        {question.source && (
+          <p className="question-source">
+            <span>{question.source.name} · Câu {question.source.number} · {question.source.topic}</span>
+            <a href={question.source.url} target="_blank" rel="noreferrer">
+              Mở ảnh đề để đọc các phương án
+            </a>
+          </p>
+        )}
         {needsReview && (
           <p className="review-warning">
             Câu cần làm rõ · Dùng để thảo luận và xem lưu ý, không tính vào đề
@@ -114,7 +122,8 @@ export default function QuestionCard({
             </strong>
             {!needsReview && (
               <p>
-                Đáp án đúng: <b>{correctLabels.join(", ")}</b>
+                {question.source ? "Đáp án tham khảo" : "Đáp án đúng"}{" "}
+                <b>{correctLabels.join(", ")}</b>
               </p>
             )}
             {needsReview && <p>{question.reviewNote}</p>}
@@ -165,7 +174,8 @@ export default function QuestionCard({
       </div>
       <div className="source-line">
         <span>
-          Mã câu #{question.id} <span>·</span> MLN122 — Kinh tế chính trị
+          Mã câu #{question.id}
+          {!question.source && <><span> · </span> MLN122 — Kinh tế chính trị</>}
         </span>
       </div>
     </section>

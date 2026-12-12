@@ -16,12 +16,14 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import bank from "./data/questions.json";
+import ite302c from "./data/questions.json";
+import mln122 from "./data/mln122-questions.json";
 import {
   formatTime,
   isCorrect,
   shuffle,
   shuffleOptionKeys,
+  STORAGE_KEY,
 } from "./lib/quiz.js";
 import useExam from "./useExam.js";
 import {
@@ -35,6 +37,15 @@ import ConfirmDialog from "./components/ConfirmDialog.jsx";
 import ExamSetup from "./components/ExamSetup.jsx";
 import ExamResult from "./components/ExamResult.jsx";
 
+const legacyCourse = new URLSearchParams(window.location.search).get("mon") === "mln122";
+const bank = legacyCourse ? mln122 : ite302c;
+const courseCode = legacyCourse ? "MLN122" : "ITE302c";
+const courseName = legacyCourse
+  ? "Kinh tế chính trị Mác – Lênin"
+  : "Đạo đức trong Công nghệ thông tin";
+const studyStorageKey = legacyCourse ? STUDY_STORAGE_KEY : "ite302c-study-v1";
+const examStorageKey = legacyCourse ? STORAGE_KEY : "ite302c-exam-v1";
+
 const normalize = (text) =>
   text
     .normalize("NFD")
@@ -45,7 +56,7 @@ const byId = Object.fromEntries(bank.map((q) => [q.id, q]));
 const eligibleCount = bank.filter((q) => q.examEligible !== false).length;
 
 export default function App() {
-  const examState = useExam();
+  const examState = useExam(bank, examStorageKey);
   const { exam, seconds, storageError } = examState;
   const [mode, setMode] = useState(() =>
     exam && exam.submittedAt === null ? "exam" : "study",
@@ -53,7 +64,7 @@ export default function App() {
   const [initialStudy] = useState(() => {
     try {
       return (
-        restoreStudySession(localStorage.getItem(STUDY_STORAGE_KEY), bank) ??
+        restoreStudySession(localStorage.getItem(studyStorageKey), bank) ??
         createStudySession(bank)
       );
     } catch {
@@ -70,7 +81,7 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem(
-        STUDY_STORAGE_KEY,
+        studyStorageKey,
         JSON.stringify({
           ...initialStudy,
           order,
@@ -86,6 +97,9 @@ export default function App() {
       setStudyStorageError(true);
     }
   }, [initialStudy, order, index, answers, checked, optionOrders, search]);
+  useEffect(() => {
+    document.title = `Ôn. — Phòng học ${courseCode}`;
+  }, []);
   const [dialog, setDialog] = useState(null);
   const [notice, setNotice] = useState("");
   const isQuestionOrderShuffled = order.some(
@@ -101,7 +115,12 @@ export default function App() {
             (/^\d+$/.test(search.trim())
               ? q.id === search.trim()
               : normalize(
-                  q.question + " " + q.options.map((o) => o.text).join(" "),
+                  [
+                    q.question,
+                    q.source?.name,
+                    q.source?.topic,
+                    q.options.map((o) => o.text).join(" "),
+                  ].join(" "),
                 ).includes(normalize(search.trim()))),
         ),
     [order, search],
@@ -158,8 +177,9 @@ export default function App() {
   function resetAllStudy() {
     setDialog({
       title: "Reset toàn bộ tiến độ ôn tập?",
-      description:
-        "Xóa lựa chọn và kết quả đã kiểm tra của tất cả câu, đưa về câu 1, bỏ tìm kiếm và xáo lại đáp án. Bài thi thử đang lưu được giữ nguyên.",
+      description: legacyCourse
+        ? "Xóa lựa chọn và kết quả đã kiểm tra của tất cả câu, đưa về câu 1, bỏ tìm kiếm và xáo lại đáp án. Bài thi thử đang lưu được giữ nguyên."
+        : "Xóa lựa chọn và kết quả đã kiểm tra, bỏ tìm kiếm và đưa về câu 1. Bài thi thử đang lưu được giữ nguyên.",
       confirm: "Reset tất cả",
       action: () => {
         const fresh = createStudySession(bank, optionOrders);
@@ -233,12 +253,8 @@ export default function App() {
           <div className="course-icon">
             <FileText size={20} />
           </div>
-          <strong>MLN122</strong>
-          <span>
-            Kinh tế chính trị
-            <br />
-            Mác – Lênin
-          </span>
+          <strong>{courseCode}</strong>
+          <span>{courseName}</span>
           <div className="course-count">
             {bank.length} câu hỏi <span>·</span> Có giải thích
           </div>
@@ -259,7 +275,7 @@ export default function App() {
         <header className="topbar">
           <div className="breadcrumb">
             Không gian ôn tập <ChevronRight size={14} />
-            <strong>MLN122</strong>
+            <strong>{courseCode}</strong>
           </div>
           <span className="local-status">
             <span className="live-dot" /> Học trên thiết bị của bạn
@@ -268,7 +284,7 @@ export default function App() {
         <main id="main-content">
           <div className="page-heading">
             <div>
-              <span className="eyebrow">KINH TẾ CHÍNH TRỊ MÁC – LÊNIN</span>
+              <span className="eyebrow">{courseName}</span>
               <h1>
                 {inExam ? "Thử sức trước kỳ thi." : "Học chắc, từng câu một."}
               </h1>
@@ -280,7 +296,7 @@ export default function App() {
             </div>
             <span className="course-badge">
               <span>HỌC PHẦN</span>
-              <strong>MLN122</strong>
+              <strong>{courseCode}</strong>
             </span>
           </div>
           {(storageError || studyStorageError) && (
@@ -337,7 +353,11 @@ export default function App() {
               <div className="study-toolbar">
                 <div>
                   <h2>Góc ôn tập</h2>
-                  <span>Tự động lưu tiến độ trên trình duyệt này.</span>
+                  <span>
+                    {legacyCourse
+                      ? "Tự động lưu tiến độ trên trình duyệt này."
+                      : "360 câu từ FA25, SP26 và SU26. Tìm theo đề, chủ đề hoặc số câu."}
+                  </span>
                 </div>
                 <div className="toolbar-controls">
                   <label className="search-box">
@@ -401,6 +421,7 @@ export default function App() {
               onStart={startExam}
               questionCount={eligibleCount}
               reviewCount={bank.length - eligibleCount}
+              usesSourceImages={!legacyCourse}
             />
           )}
           {inExam && exam && !submitted && (

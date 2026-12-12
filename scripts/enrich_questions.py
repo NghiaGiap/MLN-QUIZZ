@@ -64,7 +64,7 @@ def build():
         'correctedAnswerIds': [key for key, value in edits.items() if 'correct' in value],
         'editorialChanges': edits,
     }
-    (ROOT / 'src/data/questions.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+    (ROOT / 'src/data/mln122-questions.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     (ROOT / 'data/content-report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(f"Built {len(result)} explained questions; {report['alternateCount']} alternate; {report['examEligibleCount']} eligible for exams.")
 

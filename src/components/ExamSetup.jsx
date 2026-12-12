@@ -6,7 +6,7 @@ import {
   Shuffle,
 } from "lucide-react";
 
-export default function ExamSetup({ onStart, questionCount, reviewCount }) {
+export default function ExamSetup({ onStart, questionCount, reviewCount, usesSourceImages }) {
   return (
     <section className="exam-setup">
       <div className="setup-copy">
@@ -56,6 +56,7 @@ export default function ExamSetup({ onStart, questionCount, reviewCount }) {
             <p>
               Có câu chọn một hoặc nhiều đáp án. Bạn có thể quay lại sửa trước
               khi nộp.
+              {usesSourceImages && " Đọc phương án trong ảnh FuExam. Một số ảnh có in sẵn đáp án."}
             </p>
           </section>
         </div>

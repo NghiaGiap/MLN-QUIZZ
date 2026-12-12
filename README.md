@@ -1,6 +1,10 @@
-# Ôn. — Phòng học MLN122
+# Ôn. — Phòng học ITE302c
 
-Web React thuần frontend với **555 câu có giải thích**, gồm 526 câu ban đầu và 29 câu độc lập tách từ ghi chú. Dự án dùng cho học phần **MLN122**. Web chạy bằng dữ liệu JSON đã biên soạn; không cần đọc PDF, gọi AI hay kết nối dịch vụ bên ngoài khi sử dụng.
+Trang chủ có **360 câu ITE302c** từ FA25 FE, FA25 RE, SP26 FE, SP26 RE, SU26 FE và SU26 RE. Mỗi câu có phần diễn đạt tiếng Việt, liên kết đến ảnh gốc, đáp án tham khảo và giải thích. Mở ảnh FuExam để đọc các lựa chọn, sau đó chọn chữ cái tương ứng trên web. Một số ảnh có in đáp án. Có thể tìm theo tên đề như `FA25 RE`, theo mã câu trong ngân hàng hoặc theo chủ đề.
+
+Dữ liệu ITE302c nằm trong `src/data/questions.json`. FuExam cung cấp ảnh gốc. Đáp án lấy theo ảnh đã kiểm tra hoặc bản chữ đối chiếu của Qiz HUB. Các câu có nguồn mâu thuẫn được ghi chú trong phần giải thích.
+
+Bộ **MLN122** gồm 555 câu vẫn có thể mở tại `/?mon=mln122`. Tiến độ của hai môn lưu riêng. Các hướng dẫn dành riêng cho ngân hàng 555 câu bên dưới áp dụng cho bản MLN122.
 
 ## Chạy trên Windows
 
@@ -37,7 +41,7 @@ Bản này hiệu chỉnh nội dung và một số đáp án nên dùng vùng l
 
 ## Nội dung và biên tập
 
-`src/data/questions.json` là bộ độc lập dùng trong web, mỗi câu có lựa chọn, đáp án, giải thích và trạng thái đủ dữ kiện. Không có ghi chú “Kiểu hỏi khác” hay số trang PDF cần xử lý lúc chạy.
+`src/data/mln122-questions.json` là ngân hàng MLN122 dùng trong web, mỗi câu có lựa chọn, đáp án, giải thích và trạng thái đủ dữ kiện. Không có ghi chú “Kiểu hỏi khác” hay số trang PDF cần xử lý lúc chạy.
 
 Phần giải thích được biên soạn theo nội dung từng câu, có phân biệt công thức, giả định và điểm dễ nhầm. Các biến thể được tách thành 29 câu với đáp án độc lập, không sao chép máy móc chữ cái từ câu cha. Đã ghi nhận 63 mục hiệu chỉnh câu chữ, dữ kiện hoặc lựa chọn, trong đó 12 mục thay khóa đáp án. Phần giải thích ưu tiên khái niệm, thuật ngữ và cách phân nhóm của học phần Kinh tế chính trị Mác–Lênin. Khi đáp án quy ước và nội dung lý luận không khớp hoàn toàn, giải thích phân biệt hai phần thay vì khẳng định sai kiến thức.
 
@@ -74,7 +78,8 @@ src/useExam.js            Lưu bài, đồng hồ, khóa bài và tự nộp
 src/components/           Câu hỏi, bản đồ, thiết lập thi, kết quả, hộp xác nhận
 src/lib/quiz.js           Nghiệp vụ xáo câu, tạo đề, chấm và khôi phục
 src/lib/study.js          Tạo và kiểm tra bản lưu tiến độ ôn tập
-src/data/questions.json   555 câu có giải thích, dùng trực tiếp khi chạy
+src/data/questions.json   360 câu ITE302c và liên kết ảnh từng câu
+src/data/mln122-questions.json  555 câu MLN122 dùng ở /?mon=mln122
 src/styles.css            Giao diện responsive
 data/explanations/        Giải thích biên soạn cho 526 câu ban đầu
 data/alternate-questions.json  29 câu tách riêng

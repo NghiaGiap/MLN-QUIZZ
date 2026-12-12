@@ -732,6 +732,19 @@ h1 {
 .source-line a:hover {
   text-decoration: underline;
 }
+.question-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+.question-source a {
+  color: #244c3e;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .learning-tip {
   display: flex;
   gap: 8px;

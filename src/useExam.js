@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
-import bank from "./data/questions.json";
 import {
   createExam,
   remainingSeconds,
   restoreExam,
-  STORAGE_KEY,
 } from "./lib/quiz.js";
 
-export default function useExam() {
+export default function useExam(bank, storageKey) {
   const [exam, setExam] = useState(() => {
     try {
-      return restoreExam(localStorage.getItem(STORAGE_KEY), bank);
+      return restoreExam(localStorage.getItem(storageKey), bank);
     } catch {
       return null;
     }
@@ -22,12 +20,12 @@ export default function useExam() {
   useEffect(() => {
     if (!exam) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(exam));
+      localStorage.setItem(storageKey, JSON.stringify(exam));
       setStorageError(false);
     } catch {
       setStorageError(true);
     }
-  }, [exam]);
+  }, [exam, storageKey]);
   useEffect(() => {
     if (!exam || exam.submittedAt !== null) return;
     const tick = () => {

@@ -13,7 +13,7 @@ import {
 } from "../src/lib/quiz.js";
 
 const bank = JSON.parse(
-  readFileSync(new URL("../src/data/questions.json", import.meta.url)),
+  readFileSync(new URL("../src/data/mln122-questions.json", import.meta.url)),
 );
 
 test("imports all 555 explained questions with valid, nonempty options and keys", () => {

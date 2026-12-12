@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { createExam } from "../src/lib/quiz.js";
 
 const bank = JSON.parse(
-  readFileSync(new URL("../src/data/questions.json", import.meta.url)),
+  readFileSync(new URL("../src/data/mln122-questions.json", import.meta.url)),
 );
 
 test("all original and split questions have standalone explanations and valid choices", () => {

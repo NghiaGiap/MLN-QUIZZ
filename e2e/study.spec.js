@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 const bank = JSON.parse(
-  readFileSync(new URL("../src/data/questions.json", import.meta.url)),
+  readFileSync(new URL("../src/data/mln122-questions.json", import.meta.url)),
 );
 const storageKey = "mln122-exam-v2";
 const studyStorageKey = "mln122-study-v1";
@@ -10,7 +10,7 @@ const studyStorageKey = "mln122-study-v1";
 test("reset all requires confirmation, preserves individual retry and exam, and stays reset after reload", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mon=mln122");
   await page.getByRole("button", { name: "Thi thử", exact: true }).click();
   await page
     .getByRole("button", { name: "Bắt đầu làm bài", exact: true })
@@ -107,7 +107,7 @@ test("study restores the current card, shuffled order, answers and feedback afte
   page,
   context,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mon=mln122");
   await page.locator('.question-card input[value="D"]').check();
   await page
     .getByRole("button", { name: "Kiểm tra đáp án", exact: true })
@@ -131,7 +131,7 @@ test("study restores the current card, shuffled order, answers and feedback afte
   );
   const reopened = await context.newPage();
   await page.close();
-  await reopened.goto("/");
+  await reopened.goto("/?mon=mln122");
   await expect(reopened.locator(".question-title")).toHaveText(title);
   expect(
     await reopened.evaluate(
@@ -167,7 +167,7 @@ test("study restores the current card, shuffled order, answers and feedback afte
 test("invalid saved study data is ignored, and blocked storage leaves practice usable", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mon=mln122");
   await page.evaluate(
     (key) => localStorage.setItem(key, '{"order":null}'),
     studyStorageKey,
@@ -196,7 +196,7 @@ test("practice checks wrong/right choices, keeps feedback on navigation, and shu
 }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/?mon=mln122");
   await expect(
     page.getByRole("button", { name: "Kiểm tra đáp án", exact: true }),
   ).toBeDisabled();
@@ -253,7 +253,7 @@ test("restore original question order clears search and preserves checked answer
   await page.addInitScript(() => {
     Math.random = () => 0;
   });
-  await page.goto("/");
+  await page.goto("/?mon=mln122");
   const restore = page.getByRole("button", {
     name: "Về thứ tự ban đầu",
     exact: true,
@@ -294,7 +294,7 @@ test("restore original question order clears search and preserves checked answer
 test("search finds source IDs, multiple answers require the full set, and empty state recovers", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mon=mln122");
   const multi = bank.find((q) => q.correct.length > 1);
   const search = page.getByRole("searchbox");
   await search.fill(multi.id);
@@ -328,7 +328,7 @@ test("search finds source IDs, multiple answers require the full set, and empty 
 test("exam samples 60 unique questions, persists choices/index/deadline, and grades on submit", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mon=mln122");
   await page.getByRole("button", { name: "Thi thử", exact: true }).click();
   await page
     .getByRole("button", { name: "Bắt đầu làm bài", exact: true })
@@ -390,7 +390,7 @@ test("timer auto-submits at 50 minutes and an expired saved exam cannot restart 
   page,
 }) => {
   await page.clock.install();
-  await page.goto("/");
+  await page.goto("/?mon=mln122");
   await page.getByRole("button", { name: "Thi thử", exact: true }).click();
   await page
     .getByRole("button", { name: "Bắt đầu làm bài", exact: true })
@@ -416,7 +416,7 @@ test("timer auto-submits at 50 minutes and an expired saved exam cannot restart 
 test("expired unsent saved exam is graded immediately when reopened; invalid storage is ignored", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mon=mln122");
   await page.getByRole("button", { name: "Thi thử", exact: true }).click();
   await page
     .getByRole("button", { name: "Bắt đầu làm bài", exact: true })
@@ -444,7 +444,7 @@ test("expired unsent saved exam is graded immediately when reopened; invalid sto
 test("layouts fit 320, 390, 768, 1024 and 1440px, and keyboard can reach choices", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mon=mln122");
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
@@ -463,7 +463,7 @@ test("layouts fit 320, 390, 768, 1024 and 1440px, and keyboard can reach choices
 test("standalone alternate questions reveal explanations without PDF references", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mon=mln122");
   await expect(page.locator(".explanation")).toHaveCount(0);
   const alternate = bank.find((q) => q.variantOf === "2");
   await page.getByRole("searchbox").fill(alternate.id);
@@ -484,7 +484,7 @@ test("standalone alternate questions reveal explanations without PDF references"
 test("all 15 reinstated cards grade their course keys and reveal explanations", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mon=mln122");
   const ids = [
     "52",
     "123",

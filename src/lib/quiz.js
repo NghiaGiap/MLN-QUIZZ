@@ -16,6 +16,9 @@ export function shuffleOptionKeys(
   previous = question.options.map((o) => o.key),
   random = Math.random,
 ) {
+  if (question.optionOrder === "source") {
+    return question.options.map((option) => option.key);
+  }
   const order = shuffle(previous, random);
   // A fresh attempt must visibly change the order, even if random returns the same permutation.
   if (
@@ -28,6 +31,7 @@ export function shuffleOptionKeys(
 }
 
 export function displayOptions(question, order) {
+  if (question.optionOrder === "source") order = undefined;
   const options = order
     ? order.map((key) => question.options.find((o) => o.key === key))
     : question.options;
