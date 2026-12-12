@@ -45,6 +45,8 @@ const courseName = legacyCourse
   : "Đạo đức trong Công nghệ thông tin";
 const studyStorageKey = legacyCourse ? STUDY_STORAGE_KEY : "ite302c-study-v1";
 const examStorageKey = legacyCourse ? STORAGE_KEY : "ite302c-exam-v1";
+// The English wording update preserves the original IDs and answer keys.
+const previousIte302cStudySignature = "b281657d";
 
 const normalize = (text) =>
   text
@@ -64,7 +66,11 @@ export default function App() {
   const [initialStudy] = useState(() => {
     try {
       return (
-        restoreStudySession(localStorage.getItem(studyStorageKey), bank) ??
+        restoreStudySession(
+          localStorage.getItem(studyStorageKey),
+          bank,
+          legacyCourse ? undefined : previousIte302cStudySignature,
+        ) ??
         createStudySession(bank)
       );
     } catch {
@@ -421,7 +427,6 @@ export default function App() {
               onStart={startExam}
               questionCount={eligibleCount}
               reviewCount={bank.length - eligibleCount}
-              usesSourceImages={!legacyCourse}
             />
           )}
           {inExam && exam && !submitted && (

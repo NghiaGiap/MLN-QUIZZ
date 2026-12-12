@@ -7,6 +7,19 @@ const bank = JSON.parse(
   readFileSync(new URL("../src/data/mln122-questions.json", import.meta.url)),
 );
 
+test("a known wording-only update preserves checked answers and updates the bank signature", () => {
+  const previous = createStudySession(bank);
+  previous.answers = { [bank[0].id]: [bank[0].options[0].key] };
+  previous.checked = { [bank[0].id]: true };
+  const updatedBank = [{ ...bank[0], question: "Updated wording" }, ...bank.slice(1)];
+  const raw = JSON.stringify(previous);
+  assert.equal(restoreStudySession(raw, updatedBank), null);
+  const migrated = restoreStudySession(raw, updatedBank, previous.bankSignature);
+  assert.equal(migrated.bankSignature, createStudySession(updatedBank).bankSignature);
+  assert.deepEqual(migrated.answers, previous.answers);
+  assert.deepEqual(migrated.checked, previous.checked);
+});
+
 test("starting over clears all study progress and reshuffles every question from its previous order", () => {
   const random = Math.random;
   Math.random = () => 0;

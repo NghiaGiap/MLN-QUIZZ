@@ -41,14 +41,16 @@ const isPermutation = (values, expected) =>
   new Set(values).size === values.length &&
   values.every((value) => expected.includes(value));
 
-export function restoreStudySession(raw, bank) {
+export function restoreStudySession(raw, bank, compatibleSignature) {
   try {
     const saved = JSON.parse(raw);
     const byId = new Map(bank.map((q) => [q.id, q]));
+    const signature = bankSignature(bank);
     if (
       !isRecord(saved) ||
       saved.version !== 1 ||
-      saved.bankSignature !== bankSignature(bank) ||
+      (saved.bankSignature !== signature &&
+        (!compatibleSignature || saved.bankSignature !== compatibleSignature)) ||
       !isPermutation(saved.order, [...byId.keys()]) ||
       !Number.isInteger(saved.index) ||
       saved.index < 0 ||
@@ -89,7 +91,7 @@ export function restoreStudySession(raw, bank) {
       return null;
     return {
       version: 1,
-      bankSignature: saved.bankSignature,
+      bankSignature: signature,
       order: saved.order,
       index: saved.index,
       answers: saved.answers,

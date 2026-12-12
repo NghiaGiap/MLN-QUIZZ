@@ -1,6 +1,6 @@
 # Ôn. — Phòng học ITE302c
 
-Trang chủ có **360 câu ITE302c** từ FA25 FE, FA25 RE, SP26 FE, SP26 RE, SU26 FE và SU26 RE. Mỗi câu có phần diễn đạt tiếng Việt, liên kết đến ảnh gốc, đáp án tham khảo và giải thích. Mở ảnh FuExam để đọc các lựa chọn, sau đó chọn chữ cái tương ứng trên web. Một số ảnh có in đáp án. Có thể tìm theo tên đề như `FA25 RE`, theo mã câu trong ngân hàng hoặc theo chủ đề.
+Trang chủ có **360 câu ITE302c** từ FA25 FE, FA25 RE, SP26 FE, SP26 RE, SU26 FE và SU26 RE. Câu hỏi và phương án được diễn đạt gọn bằng tiếng Anh trên trang. Chọn phương án và bấm kiểm tra để đánh dấu đáp án, rồi mở phần giải thích tiếng Việt nếu cần. Link ảnh gốc dùng để đối chiếu. Có thể tìm theo tên đề như `FA25 RE`, mã câu hoặc chủ đề.
 
 Dữ liệu ITE302c nằm trong `src/data/questions.json`. FuExam cung cấp ảnh gốc. Đáp án lấy theo ảnh đã kiểm tra hoặc bản chữ đối chiếu của Qiz HUB. Các câu có nguồn mâu thuẫn được ghi chú trong phần giải thích.
 

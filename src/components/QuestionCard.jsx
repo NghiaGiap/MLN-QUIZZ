@@ -26,6 +26,7 @@ export default function QuestionCard({
   const correct = isCorrect(question, selected);
   const needsReview = question.examEligible === false;
   const options = displayOptions(question, optionOrder);
+  const questionLanguage = question.source ? "en" : undefined;
   const correctLabels = options
     .filter((option) => question.correct.includes(option.key))
     .map((option) => option.label);
@@ -41,7 +42,9 @@ export default function QuestionCard({
       </div>
       <fieldset className="question-fieldset" disabled={revealed}>
         <legend>
-          <span className="question-title">{question.question}</span>
+          <span className="question-title" lang={questionLanguage}>
+            {question.question}
+          </span>
         </legend>
         <p className="choice-hint">
           {multiple
@@ -50,10 +53,14 @@ export default function QuestionCard({
         </p>
         {question.source && (
           <p className="question-source">
-            <span>{question.source.name} · Câu {question.source.number} · {question.source.topic}</span>
-            <a href={question.source.url} target="_blank" rel="noreferrer">
-              Mở ảnh đề để đọc các phương án
-            </a>
+            <span>
+              {question.source.name} · Câu {question.source.number} · {question.source.topic}
+            </span>
+            {(!exam || revealed) && (
+              <a href={question.source.url} target="_blank" rel="noreferrer">
+                Xem ảnh đề gốc
+              </a>
+            )}
           </p>
         )}
         {needsReview && (
@@ -81,7 +88,9 @@ export default function QuestionCard({
                   onChange={() => onSelect(option.key)}
                 />
                 <span className="option-letter">{option.label}</span>
-                <span className="option-copy">{option.displayText}</span>
+                <span className="option-copy" lang={questionLanguage}>
+                  {option.displayText}
+                </span>
                 <span className="option-indicator" aria-hidden="true">
                   {right ? (
                     <Check size={17} />
@@ -130,7 +139,13 @@ export default function QuestionCard({
           </div>
         </div>
       )}
-      {revealed && (
+      {revealed && question.source && (
+        <details className="explanation">
+          <summary>Giải thích đáp án</summary>
+          <p>{question.explanation}</p>
+        </details>
+      )}
+      {revealed && !question.source && (
         <section className="explanation" aria-label="Giải thích đáp án">
           <h3>
             <Lightbulb size={18} />{" "}

@@ -676,6 +676,14 @@ h1 {
   font-weight: 600;
   margin-bottom: 10px;
 }
+.explanation summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.explanation[open] summary {
+  margin-bottom: 10px;
+}
 .explanation p {
   font-size: 14px;
   line-height: 1.95;
