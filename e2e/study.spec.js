@@ -6,8 +6,8 @@ import { createStudySession } from "../src/lib/study.js";
 const bank = JSON.parse(
   readFileSync(new URL("../src/data/questions.json", import.meta.url)),
 );
-const storageKey = "ite302c-exam-v1";
-const studyStorageKey = "ite302c-study-v1";
+const storageKey = "ite302c-exam-v2";
+const studyStorageKey = "ite302c-study-v2";
 
 test("reset all requires confirmation, preserves individual retry and exam, and stays reset after reload", async ({
   page,
@@ -554,7 +554,7 @@ test("ITE single and multiple-answer source keys grade correctly after answer sh
   await expect(page.locator(".exam-setup")).toContainText("240");
 });
 
-test("ITE starts independently from saved MLN study sessions and exams", async ({
+test("the ITE PDF starts independently from MLN and previous ITE study sessions and exams", async ({
   page,
 }) => {
   const study = createStudySession(bank);
@@ -566,6 +566,8 @@ test("ITE starts independently from saved MLN study sessions and exams", async (
     ({ study, exam }) => {
       localStorage.setItem("mln122-study-v1", JSON.stringify(study));
       localStorage.setItem("mln122-exam-v2", JSON.stringify(exam));
+      localStorage.setItem("ite302c-study-v1", JSON.stringify(study));
+      localStorage.setItem("ite302c-exam-v1", JSON.stringify(exam));
     },
     { study, exam },
   );
@@ -579,6 +581,8 @@ test("ITE starts independently from saved MLN study sessions and exams", async (
       current: JSON.parse(localStorage.getItem(key)),
       oldStudy: JSON.parse(localStorage.getItem("mln122-study-v1")),
       oldExam: JSON.parse(localStorage.getItem("mln122-exam-v2")),
+      oldIteStudy: JSON.parse(localStorage.getItem("ite302c-study-v1")),
+      oldIteExam: JSON.parse(localStorage.getItem("ite302c-exam-v1")),
     }),
     { key: studyStorageKey },
   );
@@ -586,4 +590,6 @@ test("ITE starts independently from saved MLN study sessions and exams", async (
   expect(stored.current.answers).toEqual({});
   expect(stored.oldStudy).toEqual(study);
   expect(stored.oldExam).toEqual(exam);
+  expect(stored.oldIteStudy).toEqual(study);
+  expect(stored.oldIteExam).toEqual(exam);
 });

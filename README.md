@@ -24,7 +24,7 @@ Mở địa chỉ Local được in ra, thường là http://127.0.0.1:5173. Có
 - **Thi thử:** 60 câu ngẫu nhiên không trùng trong 50 phút. Đề mới xáo lại đáp án, kể cả câu trùng với đề trước. Nộp hoặc hết giờ sẽ hiện điểm thang 10 và đáp án từng câu.
 - **Lưu tiến độ:** tự động giữ câu đang học, tìm kiếm, thứ tự câu/đáp án, lựa chọn và kết quả qua reload hoặc mở lại cùng trình duyệt và địa chỉ web. Bài thi giữ deadline tuyệt đối; đóng web không cộng thêm thời gian. Nếu còn bài chưa nộp, web ưu tiên mở bài thi; chuyển Ôn tập để tiếp tục phần đã lưu.
 
-ITE dùng vùng lưu `ite302c-study-v1` và `ite302c-exam-v1`, độc lập với tiến độ MLN cũ. Không có tài khoản hoặc đồng bộ đa thiết bị. Xóa dữ liệu trình duyệt hoặc đổi địa chỉ web sẽ không đọc được vùng lưu trước. Khi trình duyệt chặn lưu, web cảnh báo và vẫn cho học trong trang đang mở.
+ITE dùng vùng lưu `ite302c-study-v2` và `ite302c-exam-v2`, độc lập với tiến độ MLN cũ và bộ ITE 360 câu trước đây. Vùng lưu cũ vẫn được giữ, không chấm lại theo bộ câu mới. Không có tài khoản hoặc đồng bộ đa thiết bị. Xóa dữ liệu trình duyệt hoặc đổi địa chỉ web sẽ không đọc được vùng lưu trước. Khi trình duyệt chặn lưu, web cảnh báo và vẫn cho học trong trang đang mở.
 
 ## Dữ liệu
 
@@ -39,7 +39,7 @@ npm.cmd run data:build
 
 Python/PyMuPDF chỉ cần cho bước nhập lại PDF. Chạy và deploy web dùng JSON đã có sẵn, không cần Python hay API key. Script kiểm tra đủ 240 số câu, định dạng lựa chọn và đối chiếu toàn bộ khóa với cột đáp án trong PDF. Chi tiết tại [CONTENT_REVIEW.md](CONTENT_REVIEW.md) và `data/ite-content-report.json`.
 
-Các tệp dữ liệu/công cụ MLN cũ được giữ để đối chiếu lịch sử; không import trong web ITE. Lệnh `data:build` hiện chạy `scripts/extract_ite.py`.
+Bộ 360 câu trước, dữ liệu MLN, chế độ chọn môn cũ, liên kết ảnh đề, phần giải thích và công cụ biên soạn cũ đã được gỡ khỏi mã nguồn hiện tại. Web chỉ dùng bộ PDF 240 câu; `data:build` chạy `scripts/extract_ite.py`. Lịch sử Git vẫn giữ các phiên bản trước.
 
 ## Kiểm thử và build
 
@@ -51,5 +51,5 @@ npm.cmd run preview
 ```
 
 - 21 kiểm thử logic/dữ liệu: đủ câu, khóa gốc, một/nhiều đáp án, xáo, chấm, deadline, lưu/khôi phục/reset và tách vùng lưu ITE.
-- 13 luồng Playwright trên Microsoft Edge: ôn, kiểm tra, tìm kiếm, reset, reload, thi, nộp, tự nộp, thứ tự đáp án, 3–5 lựa chọn, không có giải thích và responsive 320/390/768/1024/1440px.
+- 14 luồng Playwright trên Microsoft Edge: ôn, kiểm tra, tìm kiếm, reset, reload, thi, nộp, tự nộp, thứ tự đáp án, 3–5 lựa chọn, không có giải thích và responsive 320/390/768/1024/1440px.
 - Deploy Vercel: Framework Vite, Install `npm ci`, Build `npm run build`, Output `dist`, Node.js 24.x. Không cần biến môi trường.

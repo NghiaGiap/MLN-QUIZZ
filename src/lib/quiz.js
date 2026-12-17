@@ -1,6 +1,6 @@
 export const EXAM_SECONDS = 50 * 60;
 // A revised answer bank needs a fresh exam; old attempts must not be regraded silently.
-export const STORAGE_KEY = "ite302c-exam-v1";
+export const STORAGE_KEY = "ite302c-exam-v2";
 
 export function shuffle(items, random = Math.random) {
   const result = [...items];

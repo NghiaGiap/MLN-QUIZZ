@@ -19,6 +19,6 @@ SHA-256 nguồn: `b295bb69d6d5b522167e07b891a336c891e5190245ea389c5511955db9088e
 
 ## Phạm vi
 
-Theo yêu cầu, đây là nhập bộ đề và đáp án đã cung cấp, không biên soạn giải thích hoặc thẩm định lại nội dung học thuật. Tất cả 240 câu tham gia ôn tập và thi thử. Tiến độ được lưu riêng theo môn ITE. Dữ liệu MLN cũ không được import vào bundle hiện tại.
+Theo yêu cầu, đây là nhập bộ đề và đáp án đã cung cấp, không biên soạn giải thích hoặc thẩm định lại nội dung học thuật. Tất cả 240 câu tham gia ôn tập và thi thử. Tiến độ được lưu riêng theo môn ITE. Bộ 360 câu cũ, dữ liệu MLN và code tương ứng đã được gỡ khỏi mã nguồn hiện tại. Không còn chế độ đổi môn hoặc phần giải thích.
 
 Chạy `npm run data:build` để tái tạo `src/data/questions.json` và `data/ite-content-report.json` từ PDF được lưu trong dự án. Python chỉ cần cho bước biên tập, không cần để chạy web.

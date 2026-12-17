@@ -1,6 +1,6 @@
 import { shuffleOptionKeys } from "./quiz.js";
 
-export const STUDY_STORAGE_KEY = "ite302c-study-v1";
+export const STUDY_STORAGE_KEY = "ite302c-study-v2";
 
 function bankSignature(bank) {
   // Invalidate old answers when questions, choices or keys change, not when non-scoring metadata changes.

@@ -129,6 +129,6 @@ test("the verified PDF is archived outside the served web files", () => {
 });
 
 test("ITE storage is isolated from previous MLN progress and exams", () => {
-  assert.equal(STORAGE_KEY, "ite302c-exam-v1");
-  assert.equal(STUDY_STORAGE_KEY, "ite302c-study-v1");
+  assert.equal(STORAGE_KEY, "ite302c-exam-v2");
+  assert.equal(STUDY_STORAGE_KEY, "ite302c-study-v2");
 });

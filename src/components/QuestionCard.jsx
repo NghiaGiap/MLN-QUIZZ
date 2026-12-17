@@ -39,7 +39,9 @@ export default function QuestionCard({
       </div>
       <fieldset className="question-fieldset" disabled={revealed}>
         <legend>
-          <span className="question-title">{question.question}</span>
+          <span className="question-title" lang="en">
+            {question.question}
+          </span>
         </legend>
         <p className="choice-hint">
           {multiple
@@ -64,7 +66,9 @@ export default function QuestionCard({
                   onChange={() => onSelect(option.key)}
                 />
                 <span className="option-letter">{option.label}</span>
-                <span className="option-copy">{option.displayText}</span>
+                <span className="option-copy" lang="en">
+                  {option.displayText}
+                </span>
                 <span className="option-indicator" aria-hidden="true">
                   {right ? (
                     <Check size={17} />

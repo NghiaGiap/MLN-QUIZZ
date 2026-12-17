@@ -11,9 +11,11 @@ Thay bộ MLN trong ứng dụng hiện tại bằng PDF ITE của người dùn
 - Xáo câu hỏi và về thứ tự ban đầu giữ kết quả đã làm. Xáo nội dung lựa chọn nhưng giữ nhãn ABCDE và chấm theo định danh; chuyển câu/reload không đổi vị trí lựa chọn.
 - Giữ Làm lại từng câu và Reset tất cả có xác nhận. Reset tất cả chỉ xóa tiến độ ôn tập, về câu 1/thứ tự gốc, bỏ tìm kiếm và xáo lại đáp án; hủy giữ dữ liệu. Bài thi/deadline đang lưu không bị xóa.
 - Thi thử giữ cấu hình 60 câu ngẫu nhiên không trùng, 50 phút. Không lộ đáp án trước nộp; hết giờ tự nộp; điểm thang 10 và xem lại đáp án. Không có giải thích cả sau nộp.
-- Lưu ôn tập và bài thi bằng khóa ITE riêng, bỏ qua vùng lưu MLN để tránh chấm lẫn môn. Giữ dữ liệu MLN cũ trong trình duyệt. Bản lưu hỏng bị bỏ qua, không cộng thời gian sau reload; chặn lưu vẫn cho học và có cảnh báo.
+- Lưu ôn tập và bài thi bằng khóa ITE v2 riêng, bỏ qua vùng lưu ITE v1 của bộ 360 câu và vùng lưu MLN để tránh chấm lẫn môn. Giữ dữ liệu MLN cũ trong trình duyệt. Bản lưu hỏng bị bỏ qua, không cộng thời gian sau reload; chặn lưu vẫn cho học và có cảnh báo.
 - React thuần frontend, không backend/tài khoản/API. Hoạt động desktop/mobile và bàn phím. Bản build dùng JSON, không cần Python hoặc đọc PDF.
 
 ## Kiểm chứng
 
 `npm test`, `npm run test:e2e`, `npm run build`. Script `scripts/extract_ite.py` tái tạo dữ liệu và so khớp 240 khóa với cột đáp án PDF; báo cáo tại `data/ite-content-report.json`.
+
+Theo yêu cầu bổ sung: gỡ hoàn toàn ngân hàng 360 câu và code gắn với nó, gồm ghim thứ tự đáp án theo nguồn, link ảnh đề, giải thích và chuyển đổi signature của bộ cũ. Gỡ chế độ môn cũ cùng dữ liệu/công cụ không còn dùng; chỉ giữ bộ PDF 240 câu và các chức năng ôn/thi.
