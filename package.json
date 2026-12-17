@@ -1,5 +1,5 @@
 {
-  "name": "mln-study-room",
+  "name": "ite-study-room",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/*.test.js",
     "test:e2e": "playwright test",
-    "data:build": "python scripts/enrich_questions.py"
+    "data:build": "python scripts/extract_ite.py"
   },
   "dependencies": {
     "lucide-react": "1.72.0",

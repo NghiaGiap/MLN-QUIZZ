@@ -117,7 +117,7 @@ test("study rejects damaged records rather than rendering missing cards or misgr
     assert.equal(restoreStudySession(raw, bank), null);
 });
 
-test("answer bank changes invalidate study history, while explanation edits retain it", () => {
+test("answer bank changes invalidate study history, while non-scoring metadata edits retain it", () => {
   const raw = JSON.stringify(createStudySession(bank));
   for (const change of [
     (q) => {
@@ -135,6 +135,6 @@ test("answer bank changes invalidate study history, while explanation edits reta
     assert.equal(restoreStudySession(raw, updated), null);
   }
   const explanations = structuredClone(bank);
-  explanations[0].explanation += " Thêm ví dụ.";
+  explanations[0].editorialNote = "Non-scoring metadata update";
   assert.ok(restoreStudySession(raw, explanations));
 });

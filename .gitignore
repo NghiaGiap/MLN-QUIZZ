@@ -5,3 +5,5 @@ playwright-report/
 .env*
 tmp/
 data/*.png
+__pycache__/
+*.py[cod]

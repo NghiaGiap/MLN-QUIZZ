@@ -1,11 +1,13 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { createExam } from "../src/lib/quiz.js";
+import { createStudySession } from "../src/lib/study.js";
 
 const bank = JSON.parse(
   readFileSync(new URL("../src/data/questions.json", import.meta.url)),
 );
-const storageKey = "mln122-exam-v2";
-const studyStorageKey = "mln122-study-v1";
+const storageKey = "ite302c-exam-v1";
+const studyStorageKey = "ite302c-study-v1";
 
 test("reset all requires confirmation, preserves individual retry and exam, and stays reset after reload", async ({
   page,
@@ -39,7 +41,7 @@ test("reset all requires confirmation, preserves individual retry and exam, and 
   expect(singleReset.answers["1"]).toEqual(bank[0].correct);
   expect(singleReset.answers["2"]).toEqual([]);
   await page.getByRole("button", { name: "Xáo câu hỏi", exact: true }).click();
-  await page.getByRole("searchbox").fill("526");
+  await page.getByRole("searchbox").fill(bank.at(-1).id);
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     expect(
@@ -65,7 +67,7 @@ test("reset all requires confirmation, preserves individual retry and exam, and 
       studyStorageKey,
     ),
   ).toEqual(before);
-  await expect(page.getByRole("searchbox")).toHaveValue("526");
+  await expect(page.getByRole("searchbox")).toHaveValue(bank.at(-1).id);
   await page.getByRole("button", { name: "Reset tất cả", exact: true }).click();
   await dialog
     .getByRole("button", { name: "Reset tất cả", exact: true })
@@ -100,7 +102,7 @@ test("reset all requires confirmation, preserves individual retry and exam, and 
   await expect(page.locator(".answer-feedback")).toHaveCount(0);
   const stats = page.getByRole("region", { name: "Thống kê ôn tập" });
   await expect(stats).toContainText("0%");
-  await expect(stats).toContainText("0 / 555");
+  await expect(stats).toContainText(`0 / ${bank.length}`);
 });
 
 test("study restores the current card, shuffled order, answers and feedback after reload and reopening", async ({
@@ -108,7 +110,9 @@ test("study restores the current card, shuffled order, answers and feedback afte
   context,
 }) => {
   await page.goto("/");
-  await page.locator('.question-card input[value="D"]').check();
+  await page
+    .locator(`.question-card input[value="${bank[0].correct[0]}"]`)
+    .check();
   await page
     .getByRole("button", { name: "Kiểm tra đáp án", exact: true })
     .click();
@@ -121,7 +125,7 @@ test("study restores the current card, shuffled order, answers and feedback afte
   expect(await page.locator(".option-copy").allTextContents()).toEqual(choices);
   await page.getByRole("button", { name: "Câu trước", exact: true }).click();
   await expect(page.locator(".answer-feedback")).toContainText("Chính xác.");
-  await expect(page.locator(".explanation")).toContainText(bank[0].explanation);
+  await expect(page.locator(".explanation")).toHaveCount(0);
   await page.getByRole("button", { name: "Xáo câu hỏi", exact: true }).click();
   await page.getByRole("button", { name: "Câu tiếp", exact: true }).click();
   const title = await page.locator(".question-title").innerText();
@@ -142,11 +146,11 @@ test("study restores the current card, shuffled order, answers and feedback afte
   await expect(
     reopened.getByRole("button", { name: "Về thứ tự ban đầu", exact: true }),
   ).toBeVisible();
-  await reopened.getByRole("searchbox").fill("526");
+  await reopened.getByRole("searchbox").fill(bank.at(-1).id);
   await reopened.reload();
-  await expect(reopened.getByRole("searchbox")).toHaveValue("526");
+  await expect(reopened.getByRole("searchbox")).toHaveValue(bank.at(-1).id);
   await expect(reopened.locator(".question-title")).toHaveText(
-    bank.find((q) => q.id === "526").question,
+    bank.at(-1).question,
   );
   await reopened
     .getByRole("button", { name: "Về thứ tự ban đầu", exact: true })
@@ -184,7 +188,9 @@ test("invalid saved study data is ignored, and blocked storage leaves practice u
   });
   await page.reload();
   await expect(page.getByRole("alert")).toContainText("lưu");
-  await page.locator('.question-card input[value="D"]').check();
+  await page
+    .locator(`.question-card input[value="${bank[0].correct[0]}"]`)
+    .check();
   await page
     .getByRole("button", { name: "Kiểm tra đáp án", exact: true })
     .click();
@@ -224,9 +230,11 @@ test("practice checks wrong/right choices, keeps feedback on navigation, and shu
   ]);
   const rightOption = page
     .locator(".option")
-    .filter({ has: page.locator('input[value="D"]') });
+    .filter({ has: page.locator(`input[value="${bank[0].correct[0]}"]`) });
   const rightLabel = await rightOption.locator(".option-letter").innerText();
-  await page.locator('.question-card input[value="D"]').check();
+  await page
+    .locator(`.question-card input[value="${bank[0].correct[0]}"]`)
+    .check();
   await page
     .getByRole("button", { name: "Kiểm tra đáp án", exact: true })
     .click();
@@ -236,7 +244,9 @@ test("practice checks wrong/right choices, keeps feedback on navigation, and shu
   );
   await page.getByRole("button", { name: "Câu tiếp", exact: true }).click();
   await page.getByRole("button", { name: "Câu trước", exact: true }).click();
-  await expect(page.locator('.question-card input[value="D"]')).toBeChecked();
+  await expect(
+    page.locator(`.question-card input[value="${bank[0].correct[0]}"]`),
+  ).toBeChecked();
   expect(await page.locator(".option-copy").allTextContents()).toEqual(
     retryOrder,
   );
@@ -260,7 +270,9 @@ test("restore original question order clears search and preserves checked answer
   });
   await expect(restore).toHaveCount(0);
   const initialChoices = await page.locator(".option-copy").allTextContents();
-  await page.locator('.question-card input[value="D"]').check();
+  await page
+    .locator(`.question-card input[value="${bank[0].correct[0]}"]`)
+    .check();
   await page
     .getByRole("button", { name: "Kiểm tra đáp án", exact: true })
     .click();
@@ -277,13 +289,15 @@ test("restore original question order clears search and preserves checked answer
       ),
     ).toBe(true);
   }
-  await page.getByRole("searchbox").fill("526");
+  await page.getByRole("searchbox").fill(bank.at(-1).id);
   await restore.click();
   await expect(page.getByRole("searchbox")).toHaveValue("");
   await expect(restore).toHaveCount(0);
   await expect(page.locator(".question-title")).toHaveText(bank[0].question);
   await expect(page.locator(".answer-feedback")).toContainText("Chính xác.");
-  await expect(page.locator('.question-card input[value="D"]')).toBeChecked();
+  await expect(
+    page.locator(`.question-card input[value="${bank[0].correct[0]}"]`),
+  ).toBeChecked();
   expect(await page.locator(".option-copy").allTextContents()).toEqual(
     initialChoices,
   );
@@ -371,9 +385,11 @@ test("exam samples 60 unique questions, persists choices/index/deadline, and gra
     page.getByRole("region", { name: "Kết quả bài thi" }),
   ).toContainText("0.17");
   await expect(page.locator(".result-stats")).toContainText("59");
-  await expect(
-    page.getByRole("region", { name: "Giải thích đáp án" }),
-  ).toContainText(bank.find((q) => q.id === initial.ids[1]).explanation);
+  await expect(page.locator(".option.correct")).toHaveCount(
+    bank.find((q) => q.id === initial.ids[1]).correct.length,
+  );
+  await expect(page.locator(".answer-feedback")).toContainText("Đáp án đúng:");
+  await expect(page.locator(".explanation")).toHaveCount(0);
   await expect(page.locator(".question-card input").first()).toBeDisabled();
   await page.getByRole("button", { name: "Làm đề mới" }).click();
   await page.getByRole("button", { name: "Tạo đề mới", exact: true }).click();
@@ -460,52 +476,57 @@ test("layouts fit 320, 390, 768, 1024 and 1440px, and keyboard can reach choices
   await expect(page.locator('a[href*=".pdf"]')).toHaveCount(0);
 });
 
-test("standalone alternate questions reveal explanations without PDF references", async ({
+test("source cards crossing pages and cards with three choices show only answer feedback", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".explanation")).toHaveCount(0);
-  const alternate = bank.find((q) => q.variantOf === "2");
-  await page.getByRole("searchbox").fill(alternate.id);
-  await expect(page.locator(".question-title")).toHaveText(alternate.question);
-  await page.locator('.question-card input[value="D"]').check();
-  await page
-    .getByRole("button", { name: "Kiểm tra đáp án", exact: true })
-    .click();
-  await expect(page.locator(".answer-feedback")).toContainText("Chính xác.");
-  await expect(
-    page.getByRole("region", { name: "Giải thích đáp án" }),
-  ).toContainText(alternate.explanation);
-  await expect(page.locator("body")).not.toContainText("Đáp án trong PDF");
-  await expect(page.locator("body")).not.toContainText("Kiểu hỏi khác");
+  for (const id of ["8", "57", "73", "234", "240"]) {
+    const question = bank.find((q) => q.id === id);
+    await page.getByRole("searchbox").fill(id);
+    await expect(page.locator(".question-title")).toHaveText(question.question);
+    await expect(page.locator(".option-copy")).toHaveCount(
+      question.options.length,
+    );
+    for (const key of question.correct)
+      await page.locator(`.question-card input[value="${key}"]`).check();
+    await page
+      .getByRole("button", { name: "Kiểm tra đáp án", exact: true })
+      .click();
+    await expect(page.locator(".answer-feedback")).toContainText("Chính xác.");
+    await expect(page.locator(".explanation")).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: "Giải thích đáp án" }),
+    ).toHaveCount(0);
+  }
+  await expect(page.locator("body")).not.toContainText("MLN122");
+  await expect(page.locator("body")).not.toContainText("Kinh tế chính trị");
   await expect(page.locator('a[href*=".pdf"]')).toHaveCount(0);
 });
 
-test("all 15 reinstated cards grade their course keys and reveal explanations", async ({
+test("ITE single and multiple-answer source keys grade correctly after answer shuffling", async ({
   page,
 }) => {
   await page.goto("/");
-  const ids = [
-    "52",
-    "123",
-    "149",
-    "162",
-    "190",
-    "206",
-    "209",
-    "228",
-    "274",
-    "297",
-    "345",
-    "360",
-    "440",
-    "480",
-    "535",
-  ];
-  for (const id of ids) {
+  for (const id of [
+    "1",
+    "2",
+    "23",
+    "35",
+    "44",
+    "72",
+    "82",
+    "91",
+    "99",
+    "100",
+    "103",
+    "214",
+    "234",
+  ]) {
     const question = bank.find((q) => q.id === id);
     await page.getByRole("searchbox").fill(id);
-    await expect(page.locator(".review-warning")).toHaveCount(0);
+    expect(await page.locator(".option-letter").allTextContents()).toEqual(
+      "ABCDE".slice(0, question.options.length).split(""),
+    );
     for (const key of question.correct)
       await page.locator(`.question-card input[value="${key}"]`).check();
     await page
@@ -515,14 +536,12 @@ test("all 15 reinstated cards grade their course keys and reveal explanations", 
     await expect(page.locator(".option.correct")).toHaveCount(
       question.correct.length,
     );
-    await expect(
-      page.getByRole("region", { name: "Giải thích đáp án" }),
-    ).toContainText(question.explanation);
+    await expect(page.locator(".explanation")).toHaveCount(0);
   }
   await expect(
     page.getByRole("region", { name: "Thống kê ôn tập" }),
   ).toContainText("100%");
-  await page.getByRole("searchbox").fill("52");
+  await page.getByRole("searchbox").fill("1");
   await page.getByRole("button", { name: "Làm lại", exact: true }).click();
   await page.locator('.question-card input[value="A"]').check();
   await page
@@ -532,6 +551,39 @@ test("all 15 reinstated cards grade their course keys and reveal explanations", 
     "Chưa chính xác",
   );
   await page.getByRole("button", { name: "Thi thử", exact: true }).click();
-  await expect(page.locator(".exam-setup")).toContainText("555");
-  await expect(page.locator(".exam-setup")).not.toContainText("cần làm rõ");
+  await expect(page.locator(".exam-setup")).toContainText("240");
+});
+
+test("ITE starts independently from saved MLN study sessions and exams", async ({
+  page,
+}) => {
+  const study = createStudySession(bank);
+  study.index = 5;
+  study.answers = { 1: bank[0].correct };
+  study.checked = { 1: true };
+  const exam = createExam(bank);
+  await page.addInitScript(
+    ({ study, exam }) => {
+      localStorage.setItem("mln122-study-v1", JSON.stringify(study));
+      localStorage.setItem("mln122-exam-v2", JSON.stringify(exam));
+    },
+    { study, exam },
+  );
+  await page.goto("/");
+  await expect(page).toHaveTitle(/ITE302c/);
+  await expect(page.locator(".question-title")).toHaveText(bank[0].question);
+  await expect(page.locator(".answer-feedback")).toHaveCount(0);
+  await expect(page.getByRole("timer")).toHaveCount(0);
+  const stored = await page.evaluate(
+    ({ key }) => ({
+      current: JSON.parse(localStorage.getItem(key)),
+      oldStudy: JSON.parse(localStorage.getItem("mln122-study-v1")),
+      oldExam: JSON.parse(localStorage.getItem("mln122-exam-v2")),
+    }),
+    { key: studyStorageKey },
+  );
+  expect(stored.current.index).toBe(0);
+  expect(stored.current.answers).toEqual({});
+  expect(stored.oldStudy).toEqual(study);
+  expect(stored.oldExam).toEqual(exam);
 });

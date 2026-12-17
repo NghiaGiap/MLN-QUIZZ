@@ -16,9 +16,9 @@ const bank = JSON.parse(
   readFileSync(new URL("../src/data/questions.json", import.meta.url)),
 );
 
-test("imports all 555 explained questions with valid, nonempty options and keys", () => {
-  assert.equal(bank.length, 555);
-  assert.equal(new Set(bank.map((q) => q.id)).size, 555);
+test("imports all 240 ITE questions with valid, nonempty options and keys", () => {
+  assert.equal(bank.length, 240);
+  assert.equal(new Set(bank.map((q) => q.id)).size, 240);
   for (const q of bank) {
     assert.ok(q.question.trim(), `Question ${q.id}`);
     assert.ok(q.options.length >= 2, `Options ${q.id}`);
@@ -29,7 +29,7 @@ test("imports all 555 explained questions with valid, nonempty options and keys"
       `Key ${q.id}`,
     );
     assert.ok(q.options.every((o) => o.text.trim()));
-    assert.ok(q.explanation.length >= 100);
+    assert.equal(q.explanation, undefined);
   }
 });
 

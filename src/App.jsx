@@ -233,14 +233,14 @@ export default function App() {
           <div className="course-icon">
             <FileText size={20} />
           </div>
-          <strong>MLN122</strong>
+          <strong>ITE302c</strong>
           <span>
-            Kinh tế chính trị
+            Course 1–6
             <br />
-            Mác – Lênin
+            Bộ đề ôn tập
           </span>
           <div className="course-count">
-            {bank.length} câu hỏi <span>·</span> Có giải thích
+            {bank.length} câu hỏi <span>·</span> Course 1–6
           </div>
         </div>
         <div className="sidebar-bottom">
@@ -248,10 +248,10 @@ export default function App() {
           <p>
             Chậm một chút.
             <br />
-            <strong>Hiểu sâu hơn.</strong>
+            <strong>Sẵn sàng hơn.</strong>
           </p>
           <a href="#main-content">
-            Học để hiểu sâu hơn <ArrowUpRight size={14} />
+            Tiếp tục ôn tập <ArrowUpRight size={14} />
           </a>
         </div>
       </aside>
@@ -259,7 +259,7 @@ export default function App() {
         <header className="topbar">
           <div className="breadcrumb">
             Không gian ôn tập <ChevronRight size={14} />
-            <strong>MLN122</strong>
+            <strong>ITE302c</strong>
           </div>
           <span className="local-status">
             <span className="live-dot" /> Học trên thiết bị của bạn
@@ -268,7 +268,7 @@ export default function App() {
         <main id="main-content">
           <div className="page-heading">
             <div>
-              <span className="eyebrow">KINH TẾ CHÍNH TRỊ MÁC – LÊNIN</span>
+              <span className="eyebrow">ITE302c · COURSE 1–6</span>
               <h1>
                 {inExam ? "Thử sức trước kỳ thi." : "Học chắc, từng câu một."}
               </h1>
@@ -280,7 +280,7 @@ export default function App() {
             </div>
             <span className="course-badge">
               <span>HỌC PHẦN</span>
-              <strong>MLN122</strong>
+              <strong>ITE302c</strong>
             </span>
           </div>
           {(storageError || studyStorageError) && (
@@ -381,10 +381,7 @@ export default function App() {
                       <ListOrdered size={16} /> Về thứ tự ban đầu
                     </button>
                   )}
-                  <button
-                    className="button reset-all"
-                    onClick={resetAllStudy}
-                  >
+                  <button className="button reset-all" onClick={resetAllStudy}>
                     <Trash2 size={16} /> Reset tất cả
                   </button>
                 </div>
@@ -495,7 +492,7 @@ export default function App() {
                   <p>
                     {inExam && !submitted
                       ? "Bài được tự động lưu trên trình duyệt này. Bạn có thể chuyển câu và thay đổi lựa chọn trước khi nộp."
-                      : "Mẹo nhỏ: Thử giải thích vì sao đáp án đúng, thay vì chỉ ghi nhớ chữ cái."}
+                      : "Mẹo nhỏ: Dùng tìm kiếm để đến nhanh số câu bạn muốn ôn."}
                   </p>
                 </div>
               </div>
@@ -552,7 +549,7 @@ export default function App() {
               cho bạn.
             </span>
             <span>
-              <ShieldCheck size={14} /> Học đáp án, hiểu cả lý do
+              <ShieldCheck size={14} /> Chọn đáp án · Kiểm tra · Làm đề
             </span>
           </footer>
         </main>
