@@ -9,6 +9,44 @@ const bank = JSON.parse(
 const storageKey = "ite302c-exam-v2";
 const studyStorageKey = "ite302c-study-v2";
 
+test("dragging answer text highlights it without choosing the answer", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const answer = page.locator(".option").filter({
+    has: page.locator(`input[value="${bank[0].correct[0]}"]`),
+  });
+  const copy = answer.locator(".option-copy");
+  const input = answer.locator("input");
+
+  async function highlightAnswer() {
+    await copy.scrollIntoViewIfNeeded();
+    const { left, right, top, height } = await copy.evaluate((element) => {
+      const range = document.createRange();
+      range.setStart(element.firstChild, 0);
+      range.setEnd(element.firstChild, 13);
+      return range.getClientRects()[0].toJSON();
+    });
+    const y = top + height / 2;
+    await page.mouse.move(left + 1, y);
+    await page.mouse.down();
+    await page.mouse.move(right - 1, y, { steps: 8 });
+    await page.mouse.up();
+    expect(await page.evaluate(() => window.getSelection().toString())).toMatch(
+      /challenge/i,
+    );
+  }
+
+  await highlightAnswer();
+  await expect(input).not.toBeChecked();
+  await copy.click();
+  await expect(input).toBeChecked();
+  await page.getByRole("button", { name: "Kiểm tra đáp án", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Chính xác.");
+  await highlightAnswer();
+  await expect(input).toBeDisabled();
+});
+
 test("reset all requires confirmation, preserves individual retry and exam, and stays reset after reload", async ({
   page,
 }) => {

@@ -546,8 +546,8 @@ h1 {
 }
 .option input {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  inset: 0 auto 0 0;
+  width: 36px;
   height: 100%;
   margin: 0;
   opacity: 0;
@@ -573,6 +573,9 @@ h1 {
   font-size: 12px;
   line-height: 1.8;
   flex: 1;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
 }
 .option-indicator {
   display: grid;
