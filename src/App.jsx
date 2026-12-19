@@ -462,6 +462,12 @@ export default function App() {
                   onSelect={select}
                   onNavigate={navigate}
                   exam={inExam}
+                  marked={inExam && exam.markedIds.includes(question.id)}
+                  onToggleMark={
+                    inExam && !submitted
+                      ? () => examState.toggleMark(question.id)
+                      : undefined
+                  }
                   onCheck={() =>
                     setChecked((current) => ({
                       ...current,
@@ -505,6 +511,7 @@ export default function App() {
                   onNavigate={navigate}
                   exam={inExam}
                   submitted={inExam && submitted}
+                  markedIds={inExam ? exam.markedIds : undefined}
                 />
                 {!inExam && (
                   <div className="exam-prompt">

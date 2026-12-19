@@ -396,8 +396,23 @@ test("exam samples 60 unique questions, persists choices/index/deadline, and gra
   expect(new Set(initial.ids).size).toBe(60);
   expect(initial.endsAt - initial.startedAt).toBe(3_000_000);
   const first = bank.find((q) => q.id === initial.ids[0]);
+  const mark = page.getByRole("button", { name: "Đánh dấu", exact: true });
+  const markedFirst = page.getByRole("button", {
+    name: "Đến câu 1, đã chọn, đã đánh dấu",
+    exact: true,
+  });
+  await mark.focus();
+  await page.keyboard.press("Space");
+  await expect(mark).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", {
+      name: "Đến câu 1, chưa trả lời, đã đánh dấu",
+      exact: true,
+    }),
+  ).toBeVisible();
   for (const key of first.correct)
     await page.locator(`.question-card input[value="${key}"]`).check();
+  await expect(markedFirst).toBeVisible();
   await page.getByRole("button", { name: "Câu tiếp", exact: true }).click();
   await page.reload();
   await expect(page.locator(".question-title")).toHaveText(
@@ -411,6 +426,19 @@ test("exam samples 60 unique questions, persists choices/index/deadline, and gra
   expect(restored.ids).toEqual(initial.ids);
   expect(restored.optionOrders).toEqual(initial.optionOrders);
   expect(restored.answers[first.id].sort()).toEqual(first.correct.toSorted());
+  expect(restored.markedIds).toEqual([first.id]);
+  await expect(mark).toHaveAttribute("aria-pressed", "false");
+  await mark.click();
+  await mark.click();
+  await expect(mark).toHaveAttribute("aria-pressed", "false");
+  await markedFirst.click();
+  await expect(mark).toHaveAttribute("aria-pressed", "true");
+  for (const width of [320, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect(mark).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Câu tiếp", exact: true }).click();
   await page.getByRole("button", { name: "Nộp bài", exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText(
     "Còn 59 câu chưa trả lời",
@@ -429,6 +457,10 @@ test("exam samples 60 unique questions, persists choices/index/deadline, and gra
   await expect(page.locator(".answer-feedback")).toContainText("Đáp án đúng:");
   await expect(page.locator(".explanation")).toHaveCount(0);
   await expect(page.locator(".question-card input").first()).toBeDisabled();
+  await expect(mark).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Đến câu 1, đúng, đã đánh dấu", exact: true }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Làm đề mới" }).click();
   await page.getByRole("button", { name: "Tạo đề mới", exact: true }).click();
   await expect(page.getByRole("timer")).toContainText(/(50:00|49:5\d)/);
@@ -437,6 +469,7 @@ test("exam samples 60 unique questions, persists choices/index/deadline, and gra
     storageKey,
   );
   expect(next.answers).toEqual({});
+  expect(next.markedIds).toEqual([]);
   expect(next.ids).not.toEqual(initial.ids);
 });
 

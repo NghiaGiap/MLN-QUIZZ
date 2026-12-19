@@ -53,6 +53,7 @@ export function createExam(bank, now = Date.now(), previousOrders = {}) {
     startedAt: now,
     endsAt: now + EXAM_SECONDS * 1000,
     answers: {},
+    markedIds: [],
     index: 0,
     submittedAt: null,
     timedOut: false,
@@ -155,7 +156,10 @@ export function restoreExam(raw, bank) {
       )
         return null;
     }
-    return exam;
+    const markedIds = Array.isArray(exam.markedIds)
+      ? [...new Set(exam.markedIds.filter((id) => exam.ids.includes(id)))]
+      : [];
+    return { ...exam, markedIds };
   } catch {
     return null;
   }

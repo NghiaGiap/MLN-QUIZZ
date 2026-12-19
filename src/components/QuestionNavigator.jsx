@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Grid2X2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Grid2X2, Star } from "lucide-react";
 import { isCorrect } from "../lib/quiz.js";
 
 export default function QuestionNavigator({
@@ -9,6 +9,7 @@ export default function QuestionNavigator({
   onNavigate,
   exam,
   submitted,
+  markedIds = [],
 }) {
   const pageSize = exam ? 60 : 40;
   const start = Math.floor(index / pageSize) * pageSize;
@@ -36,6 +37,7 @@ export default function QuestionNavigator({
       <div className="question-grid">
         {questions.slice(start, start + pageSize).map((q, offset) => {
           const position = start + offset;
+          const marked = markedIds.includes(q.id);
           const revealed = submitted || (!exam && checked[q.id]);
           const state = revealed
             ? q.examEligible === false
@@ -63,11 +65,14 @@ export default function QuestionNavigator({
             <button
               key={q.id}
               className={`grid-number ${state} ${position === index ? "current" : ""}`}
-              aria-label={`Đến câu ${position + 1}, ${label}`}
+              aria-label={`Đến câu ${position + 1}, ${label}${marked ? ", đã đánh dấu" : ""}`}
               aria-current={position === index ? "step" : undefined}
               onClick={() => onNavigate(position)}
             >
               {position + 1}
+              {marked && (
+                <Star size={10} className="grid-star" aria-hidden="true" />
+              )}
             </button>
           );
         })}
@@ -103,6 +108,12 @@ export default function QuestionNavigator({
           <i className="legend-answer" />
           Đã chọn
         </span>
+        {markedIds.length > 0 && (
+          <span>
+            <Star className="legend-star" size={10} aria-hidden="true" />
+            {markedIds.length} câu đã đánh dấu
+          </span>
+        )}
         {(!exam || submitted) && (
           <>
             <span>

@@ -211,7 +211,19 @@ test("restore preserves deadline and answers; rejects corrupt, duplicate or unkn
   );
   const legacy = { ...exam };
   delete legacy.optionOrders;
-  assert.deepEqual(restoreExam(JSON.stringify(legacy), bank), legacy);
+  delete legacy.markedIds;
+  assert.deepEqual(restoreExam(JSON.stringify(legacy), bank), {
+    ...legacy,
+    markedIds: [],
+  });
+  const firstId = exam.ids[0];
+  assert.deepEqual(
+    restoreExam(
+      JSON.stringify({ ...exam, markedIds: [firstId, firstId, "invalid"] }),
+      bank,
+    ),
+    { ...exam, markedIds: [firstId] },
+  );
   assert.deepEqual(
     displayOptions(bank[0]).map((o) => o.key),
     bank[0].options.map((o) => o.key),

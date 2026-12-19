@@ -13,6 +13,9 @@
   --paper: #fff;
   --soft: #edf2eb;
   --orange: #a6552b;
+  --star: #805000;
+  --star-fill: #f1b941;
+  --star-soft: #fff5df;
   --red: #9e3d38;
   --red-soft: #fff2ef;
 }
@@ -481,6 +484,7 @@ h1 {
 }
 .question-meta {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -488,6 +492,37 @@ h1 {
 }
 .question-meta .eyebrow {
   font-size: 9px;
+}
+.question-meta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.button.mark-question {
+  min-height: 44px;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.button.mark-question[aria-pressed="true"] {
+  color: var(--star);
+  background: var(--star-soft);
+  border-color: var(--star);
+}
+.mark-question[aria-pressed="true"] svg,
+.marked-question svg,
+.legend-star,
+.grid-star {
+  color: var(--star);
+  fill: var(--star-fill);
+}
+.marked-question {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--star);
 }
 .meta-separator {
   color: #b6c1b0;
@@ -774,6 +809,7 @@ h1 {
   gap: 7px;
 }
 .grid-number {
+  position: relative;
   display: grid;
   place-items: center;
   border: 1px solid #e0e5da;
@@ -784,6 +820,14 @@ h1 {
   border-radius: 4px;
   color: #6c7a64;
   font-variant-numeric: tabular-nums;
+}
+.grid-number .grid-star {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+}
+.grid-number.current .grid-star {
+  color: var(--star-fill);
 }
 .grid-number:hover {
   border-color: #5f7b52;

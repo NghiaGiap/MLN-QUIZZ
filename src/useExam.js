@@ -56,6 +56,21 @@ export default function useExam() {
       return { ...current, answers: { ...current.answers, [id]: keys } };
     });
   }
+  function toggleMark(id) {
+    setExam((current) => {
+      if (
+        !current ||
+        current.submittedAt !== null ||
+        remainingSeconds(current.endsAt) === 0 ||
+        !current.ids.includes(id)
+      )
+        return current;
+      const markedIds = current.markedIds.includes(id)
+        ? current.markedIds.filter((markedId) => markedId !== id)
+        : [...current.markedIds, id];
+      return { ...current, markedIds };
+    });
+  }
   function submit() {
     setExam((current) => {
       if (!current || current.submittedAt !== null) return current;
@@ -77,6 +92,7 @@ export default function useExam() {
       setExam(next);
     },
     answer,
+    toggleMark,
     submit,
     navigate: (index) => setExam((current) => ({ ...current, index })),
   };

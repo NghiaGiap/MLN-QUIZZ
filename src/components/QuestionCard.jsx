@@ -4,6 +4,7 @@ import {
   Check,
   CheckCheck,
   RotateCcw,
+  Star,
   X,
 } from "lucide-react";
 import { displayOptions, isCorrect } from "../lib/quiz.js";
@@ -20,6 +21,8 @@ export default function QuestionCard({
   onReset,
   onNavigate,
   exam = false,
+  marked = false,
+  onToggleMark,
 }) {
   const multiple = question.correct.length > 1;
   const correct = isCorrect(question, selected);
@@ -35,7 +38,26 @@ export default function QuestionCard({
           <span className="meta-separator">/</span> CÂU{" "}
           {String(index + 1).padStart(2, "0")}
         </span>
-        <span className="tag">{multiple ? "Nhiều đáp án" : "Một đáp án"}</span>
+        <div className="question-meta-actions">
+          <span className="tag">{multiple ? "Nhiều đáp án" : "Một đáp án"}</span>
+          {onToggleMark ? (
+            <button
+              type="button"
+              className="button secondary mark-question"
+              aria-pressed={marked}
+              onClick={onToggleMark}
+            >
+              <Star size={16} aria-hidden="true" />
+              Đánh dấu
+            </button>
+          ) : (
+            marked && (
+              <span className="marked-question">
+                <Star size={14} aria-hidden="true" /> Đã đánh dấu
+              </span>
+            )
+          )}
+        </div>
       </div>
       <fieldset className="question-fieldset" disabled={revealed}>
         <legend>
